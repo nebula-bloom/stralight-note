@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You Are My Love — Untukmu</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000000;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: "Courier New", Courier, monospace;
+      color: #ff99cc;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* --- Tombol Utama Gaya Pixel --- */
+    #main-button {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      padding: 16px 34px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      font-family: "Courier New", Courier, monospace;
+      background: #ff1e78;
+      color: #ffe6f2;
+      border: 4px solid #ff99cc;
+      box-shadow: 6px 6px 0 #590628, 0 0 26px rgba(255, 45, 135, 0.65);
+      cursor: pointer;
+      z-index: 8;
+      display: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.85);
+      transition: opacity 0.35s ease, transform 0.15s steps(2), background 0.15s steps(2);
+    }
+
+    #main-button.visible {
+      display: block;
+    }
+
+    #main-button.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      animation: pixelBtnFloat 1.6s steps(4) infinite;
+    }
+
+    #main-button:hover {
+      background: #ff4da6;
+      box-shadow: 8px 8px 0 #590628, 0 0 34px rgba(255, 85, 165, 0.85);
+    }
+
+    #main-button:active {
+      box-shadow: 2px 2px 0 #590628;
+    }
+
+    @keyframes pixelBtnFloat {
+      0%, 100% { transform: translate(-50%, calc(-50% + 0px)); }
+      50% { transform: translate(-50%, calc(-50% - 6px)); }
+    }
+
+    /* --- Kertas Catatan (Note) Gaya Pixel --- */
+    #note-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      z-index: 20;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.35s steps(4);
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    #note-overlay.open {
+      display: flex;
+    }
+
+    #note-overlay.show {
+      opacity: 1;
+    }
+
+    .note-paper {
+      background: #180610;
+      width: 100%;
+      max-width: 600px;
+      padding: 34px 34px 34px 48px;
+      border: 4px solid #ff66b3;
+      box-shadow: 8px 8px 0 #590628, 0 0 35px rgba(255, 77, 166, 0.32);
+      color: #ffd6eb;
+      line-height: 1.75;
+      font-size: 1.06rem;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      position: relative;
+      transform: translateY(-20px);
+      transition: transform 0.4s steps(5);
+    }
+
+    #note-overlay.show .note-paper {
+      transform: translateY(0);
+    }
+
+    .note-paper::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 26px;
+      bottom: 0;
+      width: 4px;
+      background: rgba(255, 102, 179, 0.35);
+    }
+
+    .note-text {
+      margin-bottom: 14px;
+      opacity: 0;
+      transition: opacity 0.3s steps(3);
+      text-align: left;
+      color: #ffe6f2;
+    }
+
+    .note-text.active {
+      opacity: 1;
+    }
+
+    #signature {
+      font-style: italic;
+      text-align: right;
+      margin-top: 20px;
+      font-size: 1.05rem;
+      color: #ff85c2;
+      display: none;
+    }
+
+    .note-next-btn {
+      display: block;
+      margin: 24px auto 0 auto;
+      padding: 10px 24px;
+      background: #ff1e78;
+      color: #ffe6f2;
+      border: 3px solid #ff99cc;
+      box-shadow: 4px 4px 0 #590628;
+      cursor: pointer;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      font-size: 0.98rem;
+    }
+
+    .note-next-btn:hover {
+      background: #ff4da6;
+    }
+
+    /* --- Bagian Buket Bunga Tulip Pixel --- */
+    #tulip-finale {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: radial-gradient(circle at 50% 42%, rgba(82, 10, 40, 0.68) 0%, rgba(0, 0, 0, 0.85) 78%);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.5s steps(4);
+      padding: 20px;
+      text-align: center;
+    }
+
+    #tulip-finale.open {
+      display: flex;
+    }
+
+    #tulip-finale.show {
+      opacity: 1;
+    }
+
+    .bouquet-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      filter: drop-shadow(0 16px 32px rgba(255, 56, 136, 0.4));
+      animation: bouquetPixelSway 2.4s steps(4) infinite;
+    }
+
+    @keyframes bouquetPixelSway {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .for-you-badge {
+      margin-top: 8px;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ff99cc;
+      text-shadow: 3px 3px 0 #590628, 0 0 20px rgba(255, 77, 166, 0.9);
+    }
+
+    .finale-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 35;
+    }
+
+    .love-after-btn {
+      padding: 11px 24px;
+      background: #ff1e78;
+      color: #ffe6f2;
+      border: 3px solid #ff99cc;
+      box-shadow: 4px 4px 0 #590628;
+      cursor: pointer;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .love-after-btn:hover {
+      background: #ff4da6;
+    }
+
+    .replay-btn {
+      padding: 11px 22px;
+      background: #180610;
+      color: #ffadd6;
+      border: 3px solid #ff66b3;
+      box-shadow: 4px 4px 0 #590628;
+      cursor: pointer;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+
+    .replay-btn:hover {
+      background: #380d23;
+    }
+
+    /* --- Bagian Setelah Buket: Kontrol Bawah --- */
+    #after-bouquet-controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 32;
+      display: none;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: min(94vw, 520px);
+    }
+
+    #after-bouquet-controls.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Screen Pixel Canvas -->
+  <canvas id="canvas"></canvas>
+
+  <button id="main-button">COBA PENCET INI</button>
+
+  <!-- Overlay Note -->
+  <div id="note-overlay">
+    <div class="note-paper">
+      <p id="note-p1" class="note-text">
+        Kuberdoa, semoga hadirmu adalah jawaban atas penantian panjangku—kabar bahagia sekaligus anugerah paling indah dari Sang Maha Pencipta.
+      </p>
+      <p id="note-p2" class="note-text">
+        Tatapannya sendu dan teduh, menyisakan senyum manis yang terlukis di paras indahnya, di atas bibir merah yang merekah. Para sejarawan pun luput dalam keindahanmu, hingga lupa menuliskan namamu di daftar tujuh keajaiban dunia—seolah kau memang tercipta untuk dikagumi diam-diam.
+      </p>
+      <div id="signature">- pemuja rahasia</div>
+
+      <button id="next-slide-btn" class="note-next-btn">Lanjut Baca...</button>
+    </div>
+  </div>
+
+  <!-- Bagian Buket Bunga Tulip Pixel -->
+  <div id="tulip-finale">
+    <div class="bouquet-stage">
+      <svg width="310" height="350" viewBox="0 0 62 70" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="Buket bunga tulip pixel untukmu">
+        <polygon points="31,6 54,30 39,64 23,64 8,30" fill="#ffd1e6" />
+        <polygon points="31,9 50,30 31,52 12,30" fill="#fff2f8" />
+
+        <g fill="#2e7d32">
+          <rect x="30" y="18" width="2" height="30" />
+          <rect x="24" y="22" width="2" height="10" />
+          <rect x="26" y="32" width="2" height="10" />
+          <rect x="28" y="42" width="2" height="6" />
+          <rect x="36" y="22" width="2" height="10" />
+          <rect x="34" y="32" width="2" height="10" />
+          <rect x="32" y="42" width="2" height="6" />
+          <rect x="18" y="29" width="2" height="8" />
+          <rect x="20" y="37" width="3" height="6" />
+          <rect x="42" y="29" width="2" height="8" />
+          <rect x="39" y="37" width="3" height="6" />
+        </g>
+        <g fill="#43a047">
+          <rect x="12" y="38" width="8" height="3" />
+          <rect x="15" y="41" width="9" height="3" />
+          <rect x="42" y="38" width="8" height="3" />
+          <rect x="38" y="41" width="9" height="3" />
+          <rect x="26" y="16" width="2" height="12" />
+          <rect x="34" y="16" width="2" height="12" />
+        </g>
+
+        <g transform="translate(27, 10)">
+          <rect x="1" y="0" width="1" height="2" fill="#ff80b3" />
+          <rect x="4" y="0" width="1" height="2" fill="#ff80b3" />
+          <rect x="7" y="0" width="1" height="2" fill="#ff80b3" />
+          <rect x="0" y="2" width="9" height="5" fill="#e91e63" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff4d94" />
+          <rect x="1" y="7" width="7" height="2" fill="#ad1457" />
+          <rect x="3" y="9" width="3" height="1" fill="#880e4f" />
+        </g>
+
+        <g transform="translate(18, 14)">
+          <rect x="1" y="0" width="1" height="2" fill="#ffcce0" />
+          <rect x="4" y="0" width="1" height="2" fill="#ffcce0" />
+          <rect x="7" y="0" width="1" height="2" fill="#ffcce0" />
+          <rect x="0" y="2" width="9" height="5" fill="#ff4da6" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff85c2" />
+          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
+        </g>
+
+        <g transform="translate(35, 14)">
+          <rect x="1" y="0" width="1" height="2" fill="#ffcce0" />
+          <rect x="4" y="0" width="1" height="2" fill="#ffcce0" />
+          <rect x="7" y="0" width="1" height="2" fill="#ffcce0" />
+          <rect x="0" y="2" width="9" height="5" fill="#ff4da6" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff85c2" />
+          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
+        </g>
+
+        <g transform="translate(12, 22)">
+          <rect x="1" y="0" width="1" height="2" fill="#ff99c8" />
+          <rect x="4" y="0" width="1" height="2" fill="#ff99c8" />
+          <rect x="7" y="0" width="1" height="2" fill="#ff99c8" />
+          <rect x="0" y="2" width="9" height="5" fill="#d81b60" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff66a3" />
+          <rect x="1" y="7" width="7" height="2" fill="#880e4f" />
+        </g>
+
+        <g transform="translate(41, 22)">
+          <rect x="1" y="0" width="1" height="2" fill="#ff99c8" />
+          <rect x="4" y="0" width="1" height="2" fill="#ff99c8" />
+          <rect x="7" y="0" width="1" height="2" fill="#ff99c8" />
+          <rect x="0" y="2" width="9" height="5" fill="#d81b60" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff66a3" />
+          <rect x="1" y="7" width="7" height="2" fill="#880e4f" />
+        </g>
+
+        <g transform="translate(22, 25)">
+          <rect x="1" y="0" width="1" height="2" fill="#ffe0ee" />
+          <rect x="4" y="0" width="1" height="2" fill="#ffe0ee" />
+          <rect x="7" y="0" width="1" height="2" fill="#ffe0ee" />
+          <rect x="0" y="2" width="9" height="5" fill="#ff66b3" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff99cc" />
+          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
+        </g>
+
+        <g transform="translate(31, 25)">
+          <rect x="1" y="0" width="1" height="2" fill="#ffe0ee" />
+          <rect x="4" y="0" width="1" height="2" fill="#ffe0ee" />
+          <rect x="7" y="0" width="1" height="2" fill="#ffe0ee" />
+          <rect x="0" y="2" width="9" height="5" fill="#ff66b3" />
+          <rect x="3" y="1" width="3" height="6" fill="#ff99cc" />
+          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
+        </g>
+
+        <polygon points="9,33 34,48 39,65 23,65" fill="#ffadd2" />
+        <polygon points="53,33 28,48 23,65 39,65" fill="#ff80bf" />
+
+        <rect x="23" y="47" width="16" height="3" fill="#ad1457" />
+        <rect x="25" y="45" width="4" height="2" fill="#ff1e78" />
+        <rect x="33" y="45" width="4" height="2" fill="#ff1e78" />
+        <rect x="29" y="46" width="4" height="4" fill="#ff5ca8" />
+        <rect x="27" y="50" width="2" height="8" fill="#d81b60" />
+        <rect x="33" y="50" width="2" height="8" fill="#d81b60" />
+      </svg>
+    </div>
+
+    <div class="for-you-badge">Untukmu</div>
+    <div class="finale-actions">
+      <button id="show-love-btn" class="love-after-btn">LIHAT LOVE ♥</button>
+      <button id="replay-btn" class="replay-btn">PUTAR ULANG</button>
+    </div>
+  </div>
+
+  <!-- Tombol Setelah Buket -->
+  <div id="after-bouquet-controls">
+    <button id="back-bouquet-btn" class="replay-btn">KEMBALI KE BUKET</button>
+    <button id="replay-from-love-btn" class="replay-btn">PUTAR ULANG</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const pCanvas = document.createElement("canvas");
+    const pCtx = pCanvas.getContext("2d");
+
+    const PIXEL_SIZE = 4;
+    let pw = 300;
+    let ph = 170;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      pw = Math.max(220, Math.floor(window.innerWidth / PIXEL_SIZE));
+      ph = Math.max(150, Math.floor(window.innerHeight / PIXEL_SIZE));
+      pCanvas.width = pw;
+      pCanvas.height = ph;
+      ctx.imageSmoothingEnabled = false;
+      pCtx.imageSmoothingEnabled = false;
+    }
+    resize();
+    window.addEventListener("resize", () => {
+      resize();
+      initVerticalTextRain();
+    });
+
+    const mainBtn = document.getElementById("main-button");
+    const noteOverlay = document.getElementById("note-overlay");
+    const noteP1 = document.getElementById("note-p1");
+    const noteP2 = document.getElementById("note-p2");
+    const signature = document.getElementById("signature");
+    const nextBtn = document.getElementById("next-slide-btn");
+    const tulipFinale = document.getElementById("tulip-finale");
+    const showLoveBtn = document.getElementById("show-love-btn");
+    const afterBouquetControls = document.getElementById("after-bouquet-controls");
+    const backBouquetBtn = document.getElementById("back-bouquet-btn");
+    const replayBtn = document.getElementById("replay-btn");
+    const replayFromLoveBtn = document.getElementById("replay-from-love-btn");
+
+    const pinkPalette = ["#ff1e78", "#ff4da6", "#ff85c2", "#ffb8dc", "#ffd6eb"];
+    const rainWords = ["LOVE", "I LOVE", "♥", "MY LOVE"];
+
+    let mode = "intro";
+    let textRainDrops = [];
+    let pixelChunks = [];
+    let fireworks = [];
+    let sparks = [];
+    let timers = [];
+    let fireworkInterval = null;
+    let rafId = null;
+    let slide = 1;
+
+    function setMainButtonVisible(show) {
+      if (show && mode === "fireworks" && !noteOverlay.classList.contains("open") && !tulipFinale.classList.contains("open")) {
+        mainBtn.classList.add("visible");
+        requestAnimationFrame(() => mainBtn.classList.add("show"));
+      } else {
+        mainBtn.classList.remove("show");
+        mainBtn.classList.remove("visible");
+      }
+    }
+
+    // --- 1. Hujan Teks Love Vertikal Pink (Lebih Jelas Terbaca & Tidak Menumpuk) ---
+    class VerticalTextDrop {
+      constructor(x, randomY = true) {
+        this.x = x;
+        this.reset(randomY);
+      }
+      reset(randomY = false) {
+        this.word = rainWords[Math.floor(Math.random() * rainWords.length)];
+        this.charStep = 12;
+        const totalHeight = this.word.length * this.charStep;
+        this.y = randomY
+          ? Math.random() * (ph + totalHeight) - totalHeight
+          : -totalHeight - Math.random() * 45;
+        this.speed = 0.34 + Math.random() * 0.42;
+        this.alpha = 0.3 + Math.random() * 0.24;
+      }
+      update() {
+        this.y += this.speed;
+        const totalHeight = this.word.length * this.charStep;
+        if (this.y - totalHeight > ph + 12) {
+          this.reset(false);
+        }
+      }
+      draw(dimFactor = 1) {
+        pCtx.save();
+        pCtx.font = 'bold 9px "Courier New", monospace';
+        pCtx.textAlign = "center";
+        pCtx.textBaseline = "middle";
+
+        for (let i = 0; i < this.word.length; i++) {
+          const ch = this.word[i];
+          if (ch === " ") continue;
+          const cy = Math.floor(this.y + i * this.charStep);
+          if (cy < -10 || cy > ph + 10) continue;
+
+          const isHead = i === this.word.length - 1;
+          pCtx.globalAlpha = (isHead ? Math.min(0.75, this.alpha + 0.2) : this.alpha) * dimFactor;
+          pCtx.fillStyle = "#290211";
+          pCtx.fillText(ch, this.x + 1, cy + 1);
+          pCtx.fillStyle = isHead ? "#ffd6eb" : "#ff66b3";
+          pCtx.fillText(ch, this.x, cy);
+        }
+        pCtx.restore();
+      }
+    }
+
+    function initVerticalTextRain() {
+      textRainDrops = [];
+      const colSpacing = 22;
+      for (let x = 12; x < pw - 10; x += colSpacing) {
+        textRainDrops.push(new VerticalTextDrop(x, true));
+      }
+    }
+    initVerticalTextRain();
+
+    class PixelDebris {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 0.6 + Math.random() * 2.1;
+        this.vx = Math.cos(angle) * spd;
+        this.vy = Math.sin(angle) * spd - 0.4;
+        this.alpha = 1;
+        this.decay = 0.024 + Math.random() * 0.022;
+      }
+      update() {
+        this.vx *= 0.94;
+        this.vy = this.vy * 0.94 + 0.035;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        if (this.alpha <= 0) return;
+        pCtx.save();
+        pCtx.globalAlpha = Math.max(0, this.alpha);
+        pCtx.fillStyle = this.color;
+        pCtx.fillRect(Math.round(this.x), Math.round(this.y), 1, 1);
+        pCtx.restore();
+      }
+    }
+
+    function burstWordPixels(label) {
+      if (!label) return;
+      const cx = pw / 2;
+      const cy = ph / 2 - 2;
+      const spanW = pw * 0.42;
+      const spanH = ph * 0.22;
+      for (let i = 0; i < 120; i++) {
+        const bx = cx + (Math.random() - 0.5) * spanW;
+        const by = cy + (Math.random() - 0.5) * spanH;
+        const col = pinkPalette[Math.floor(Math.random() * pinkPalette.length)];
+        pixelChunks.push(new PixelDebris(bx, by, col));
+      }
+    }
+
+    function drawCrispIntroWord(label, dissolveRatio) {
+      if (!label) return;
+      const isNumber = ["3", "2", "1"].includes(label);
+      const minSide = Math.min(canvas.width, canvas.height);
+      const fontSize = isNumber
+        ? Math.max(64, Math.floor(minSide * 0.26))
+        : Math.max(46, Math.min(128, Math.floor(canvas.width * 0.14)));
+
+      const cx = Math.floor(canvas.width / 2);
+      const cy = Math.floor(canvas.height / 2) - 8;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - dissolveRatio * 0.85);
+      ctx.font = `900 ${fontSize}px "Courier New", Courier, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, fontSize * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = Math.max(6, Math.floor(fontSize * 0.14));
+      ctx.strokeStyle = "#090105";
+      ctx.strokeText(label, cx, cy);
+
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = "#ff1e78";
+      ctx.fillStyle = "#ff77be";
+      ctx.fillText(label, cx, cy);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffd6eb";
+      ctx.fillText(label, cx, cy - Math.max(2, Math.floor(fontSize * 0.03)));
+
+      ctx.restore();
+    }
+
+    function heartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      return { x, y };
+    }
+
+    class PixelRocket {
+      constructor(tx, ty) {
+        this.x = tx + (Math.random() - 0.5) * 34;
+        this.y = ph + 2;
+        this.tx = tx;
+        this.ty = ty;
+        const angle = Math.atan2(ty - this.y, tx - this.x);
+        const speed = 2.5 + Math.random() * 0.8;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.exploded = false;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.018;
+        if (Math.hypot(this.tx - this.x, this.ty - this.y) < 4 || this.vy >= -0.3) {
+          this.exploded = true;
+          createPixelHeartFirework(this.x, this.y);
+        }
+      }
+      draw() {
+        pCtx.fillStyle = "#ffb8dc";
+        pCtx.fillRect(Math.round(this.x), Math.round(this.y), 1, 3);
+      }
+    }
+
+    class PixelSpark {
+      constructor(x, y, vx, vy, color, decay = 0.012) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.color = color;
+        this.alpha = 1;
+        this.decay = decay;
+        this.friction = 0.965;
+        this.gravity = 0.008;
+      }
+      update() {
+        this.vx *= this.friction;
+        this.vy *= this.friction;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        if (this.alpha <= 0) return;
+        pCtx.save();
+        pCtx.globalAlpha = Math.max(0, this.alpha);
+        pCtx.fillStyle = this.color;
+        pCtx.fillRect(Math.round(this.x), Math.round(this.y), 1, 1);
+        pCtx.restore();
+      }
+    }
+
+    function createPixelHeartFirework(cx, cy) {
+      const scale = Math.min(pw, ph) / 118;
+      const outlineCount = 130;
+      for (let i = 0; i < outlineCount; i++) {
+        const t = (Math.PI * 2 * i) / outlineCount;
+        const pt = heartPoint(t);
+        const spread = 0.94 + Math.random() * 0.16;
+        const vx = pt.x * scale * 0.17 * spread;
+        const vy = pt.y * scale * 0.17 * spread;
+        const col = pinkPalette[Math.floor(Math.random() * pinkPalette.length)];
+        sparks.push(new PixelSpark(cx, cy, vx, vy, col, 0.01 + Math.random() * 0.006));
+      }
+
+      const extraCount = 75;
+      for (let i = 0; i < extraCount; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const pt = heartPoint(t);
+        const factor = 0.25 + Math.random() * 1.05;
+        const vx = pt.x * scale * 0.17 * factor;
+        const vy = pt.y * scale * 0.17 * factor;
+        const col = pinkPalette[Math.floor(Math.random() * pinkPalette.length)];
+        sparks.push(new PixelSpark(cx, cy, vx, vy, col, 0.013 + Math.random() * 0.008));
+      }
+    }
+
+    function launchBusyWave() {
+      const waves = [
+        [pw * 0.25, ph * 0.28],
+        [pw * 0.5, ph * 0.24],
+        [pw * 0.75, ph * 0.28],
+        [pw * 0.36, ph * 0.38],
+        [pw * 0.64, ph * 0.38]
+      ];
+      waves.forEach(([tx, ty], idx) => {
+        timers.push(setTimeout(() => fireworks.push(new PixelRocket(tx, ty)), idx * 230));
+      });
+    }
+
+    function drawHollowPixelLoveFrame(now) {
+      const pulse = 1 + 0.02 * Math.sin(now * 0.0045);
+      const cx = Math.floor(pw / 2);
+      const cy = Math.floor(ph * 0.43);
+
+      const outerScale = Math.min(pw * 0.028, ph * 0.032) * pulse;
+      const innerScale = outerScale * 0.78;
+
+      pCtx.save();
+      pCtx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const t = (Math.PI * 2 * i) / 180;
+        const pt = heartPoint(t);
+        const hx = cx + pt.x * innerScale;
+        const hy = cy + pt.y * innerScale;
+        if (i === 0) pCtx.moveTo(hx, hy);
+        else pCtx.lineTo(hx, hy);
+      }
+      pCtx.closePath();
+      pCtx.fillStyle = "rgba(0, 0, 0, 0.94)";
+      pCtx.fill();
+      pCtx.restore();
+
+      const steps = 260;
+      for (let i = 0; i < steps; i++) {
+        const t = (Math.PI * 2 * i) / steps;
+        const pt = heartPoint(t);
+
+        for (let r = innerScale; r <= outerScale; r += 0.28) {
+          const px = Math.round(cx + pt.x * r);
+          const py = Math.round(cy + pt.y * r);
+          const ratio = (r - innerScale) / Math.max(0.1, outerScale - innerScale);
+          if (ratio < 0.24) {
+            pCtx.fillStyle = "#ffadd6";
+          } else if (ratio < 0.72) {
+            pCtx.fillStyle = "#ff1e78";
+          } else {
+            pCtx.fillStyle = "#ff77be";
+          }
+          pCtx.fillRect(px, py, 1, 1);
+        }
+      }
+
+      return { cx, cy, outerScale };
+    }
+
+    function drawCrispLoveRecipientText(frameMetrics) {
+      const centerX = (frameMetrics.cx / pw) * canvas.width;
+      const centerY = (frameMetrics.cy / ph) * canvas.height;
+      const heartRadiusPx = frameMetrics.outerScale * 13 * PIXEL_SIZE;
+
+      const lines = ["I Love", "Kesya Tsabitha", "Ananda Aji"];
+      const mainFontSize = Math.max(16, Math.min(34, Math.floor(heartRadiusPx * 0.2)));
+      const subFontSize = Math.max(15, Math.floor(mainFontSize * 0.95));
+      const lineGap = Math.round(mainFontSize * 1.38);
+      const startY = centerY - lineGap * 0.72;
+
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+
+      lines.forEach((line, idx) => {
+        const fSize = idx === 0 ? subFontSize : mainFontSize;
+        const ly = Math.round(startY + idx * lineGap);
+        ctx.font = `900 ${fSize}px "Courier New", Courier, monospace`;
+
+        ctx.lineWidth = Math.max(5, Math.floor(fSize * 0.24));
+        ctx.strokeStyle = "#090105";
+        ctx.strokeText(line, centerX, ly);
+
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = "#ff2a85";
+        ctx.fillStyle = idx === 0 ? "#ff99cc" : "#ffe6f2";
+        ctx.fillText(line, centerX, ly);
+        ctx.shadowBlur = 0;
+      });
+
+      ctx.restore();
+    }
+
+    let activeWord = "";
+    let wordStartTime = 0;
+    let wordDuration = 1000;
+
+    function render(now = performance.now()) {
+      pCtx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      pCtx.fillRect(0, 0, pw, ph);
+
+      const rainDim = mode === "intro" && activeWord ? 0.42 : 1;
+      for (const drop of textRainDrops) {
+        drop.update();
+        drop.draw(rainDim);
+      }
+
+      for (let i = pixelChunks.length - 1; i >= 0; i--) {
+        pixelChunks[i].update();
+        pixelChunks[i].draw();
+        if (pixelChunks[i].alpha <= 0) pixelChunks.splice(i, 1);
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        fireworks[i].update();
+        fireworks[i].draw();
+        if (fireworks[i].exploded) fireworks.splice(i, 1);
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        sparks[i].update();
+        sparks[i].draw();
+        if (sparks[i].alpha <= 0) sparks.splice(i, 1);
+      }
+
+      let loveMetrics = null;
+      if (mode === "hollowLove") {
+        loveMetrics = drawHollowPixelLoveFrame(now);
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(pCanvas, 0, 0, canvas.width, canvas.height);
+
+      if (mode === "intro" && activeWord) {
+        const elapsed = now - wordStartTime;
+        const dissolveRatio = elapsed > wordDuration - 240
+          ? Math.min(1, (elapsed - (wordDuration - 240)) / 240)
+          : 0;
+        drawCrispIntroWord(activeWord, dissolveRatio);
+      }
+
+      if (mode === "hollowLove" && loveMetrics) {
+        drawCrispLoveRecipientText(loveMetrics);
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    function clearSequence() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (fireworkInterval) {
+        clearInterval(fireworkInterval);
+        fireworkInterval = null;
+      }
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function playWordBeat(word, durationMs) {
+      activeWord = word;
+      wordStartTime = performance.now();
+      wordDuration = durationMs;
+
+      timers.push(
+        setTimeout(() => {
+          burstWordPixels(word);
+          if (activeWord === word) activeWord = "";
+        }, Math.max(200, durationMs - 140))
+      );
+    }
+
+    function startExperience() {
+      clearSequence();
+      fireworks.length = 0;
+      sparks.length = 0;
+      pixelChunks.length = 0;
+      activeWord = "";
+      pCtx.clearRect(0, 0, pw, ph);
+
+      afterBouquetControls.classList.remove("show");
+      tulipFinale.classList.remove("show");
+      tulipFinale.classList.remove("open");
+      noteOverlay.classList.remove("show");
+      noteOverlay.classList.remove("open");
+      setMainButtonVisible(false);
+
+      mode = "intro";
+      render();
+
+      const steps = [
+        { text: "3", delay: 300, dur: 1100 },
+        { text: "2", delay: 1400, dur: 1100 },
+        { text: "1", delay: 2500, dur: 1100 },
+        { text: "You", delay: 3650, dur: 1150 },
+        { text: "Are", delay: 4800, dur: 1150 },
+        { text: "My", delay: 5950, dur: 1150 },
+        { text: "Love", delay: 7100, dur: 1400 }
+      ];
+
+      for (const st of steps) {
+        timers.push(setTimeout(() => playWordBeat(st.text, st.dur), st.delay));
+      }
+
+      timers.push(
+        setTimeout(() => {
+          mode = "fireworks";
+          activeWord = "";
+          launchBusyWave();
+
+          fireworkInterval = setInterval(() => {
+            if (mode !== "fireworks" && mode !== "hollowLove") return;
+            const tx = pw * (0.14 + Math.random() * 0.72);
+            const ty = ph * (0.14 + Math.random() * 0.28);
+            fireworks.push(new PixelRocket(tx, ty));
+          }, 900);
+        }, 8550)
+      );
+
+      timers.push(
+        setTimeout(() => {
+          setMainButtonVisible(true);
+        }, 9850)
+      );
+    }
+
+    startExperience();
+
+    window.addEventListener("pointerdown", (e) => {
+      if ((mode === "fireworks" || mode === "hollowLove") && e.target.tagName !== "BUTTON") {
+        const px = (e.clientX / window.innerWidth) * pw;
+        const py = (e.clientY / window.innerHeight) * ph;
+        fireworks.push(new PixelRocket(px, py));
+      }
+    });
+
+    mainBtn.addEventListener("click", () => {
+      setMainButtonVisible(false);
+      slide = 1;
+      noteOverlay.classList.add("open");
+      requestAnimationFrame(() => noteOverlay.classList.add("show"));
+      noteP1.style.display = "block";
+      setTimeout(() => noteP1.classList.add("active"), 40);
+      noteP2.style.display = "none";
+      noteP2.classList.remove("active");
+      signature.style.display = "none";
+      nextBtn.textContent = "Lanjut Baca...";
+    });
+
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      if (slide === 1) {
+        noteP1.style.display = "none";
+        noteP1.classList.remove("active");
+        noteP2.style.display = "block";
+        setTimeout(() => noteP2.classList.add("active"), 60);
+        signature.style.display = "block";
+        nextBtn.textContent = "Tutup";
+        slide = 2;
+      } else {
+        noteOverlay.classList.remove("show");
+        setTimeout(() => {
+          noteOverlay.classList.remove("open");
+          tulipFinale.classList.add("open");
+          requestAnimationFrame(() => tulipFinale.classList.add("show"));
+          launchBusyWave();
+        }, 320);
+      }
+    });
+
+    noteOverlay.addEventListener("click", (e) => {
+      if (e.target === noteOverlay) {
+        nextBtn.click();
+      }
+    });
+
+    showLoveBtn.addEventListener("click", () => {
+      tulipFinale.classList.remove("show");
+      tulipFinale.classList.remove("open");
+      setMainButtonVisible(false);
+      mode = "hollowLove";
+      afterBouquetControls.classList.add("show");
+      createPixelHeartFirework(pw * 0.22, ph * 0.25);
+      createPixelHeartFirework(pw * 0.78, ph * 0.25);
+    });
+
+    backBouquetBtn.addEventListener("click", () => {
+      afterBouquetControls.classList.remove("show");
+      mode = "fireworks";
+      tulipFinale.classList.add("open");
+      requestAnimationFrame(() => tulipFinale.classList.add("show"));
+    });
+
+    replayBtn.addEventListener("click", () => {
+      startExperience();
+    });
+
+    replayFromLoveBtn.addEventListener("click", () => {
+      startExperience();
+    });
+  </script>
+</body>
+</html>
