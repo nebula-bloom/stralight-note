@@ -3,1022 +3,802 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>You Are My Love — Untukmu</title>
+  <title>For Syahira Elvinaa — White & Pink Lily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-top: #fff5f8;
+      --bg-bottom: #ffdce6;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --pink-primary: #d81b60;
+      --pink-soft: #f8bbd0;
+      --pink-accent: #ff80ab;
+      --text-dark: #4a2535;
+      --text-muted: #7a4b5e;
+    }
+
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
     }
 
     body {
-      background: #000000;
-      overflow: hidden;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, #ffeef3 50%, var(--bg-bottom) 100%);
+      color: var(--text-dark);
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 24px 18px;
+      position: relative;
+    }
+
+    /* Tombol Kontrol Suara di Pojok Kanan Atas */
+    .sound-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid #f8bbd0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      color: var(--pink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(216, 27, 96, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .sound-toggle:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+    }
+
+    .sound-toggle.is-muted {
+      color: var(--text-muted);
+      border-color: #f4cbd9;
+    }
+
+    /* Overlay Pembuka: Rangkaian Bunga Lily Memenuhi Layar */
+    .intro-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #fff9fb 0%, #ffe4ed 75%, #ffd6e4 100%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+      overflow: hidden;
+    }
+
+    .intro-stage.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-cluster {
+      position: relative;
+      width: 100vw;
       height: 100vh;
-      font-family: "Courier New", Courier, monospace;
-      color: #ff99cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-lily {
+      position: absolute;
+      width: var(--size, 180px);
+      height: var(--size, 180px);
+      transform: translate(var(--x, 0px), var(--y, 0px)) scale(0.15) rotate(var(--rot, 0deg));
+      opacity: 0;
+      filter: drop-shadow(0 12px 24px rgba(216, 27, 96, 0.16));
+      animation: fullScreenBloom 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes fullScreenBloom {
+      0% {
+        opacity: 0;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(0.12) rotate(var(--rot, 0deg));
+      }
+      55% {
+        opacity: 1;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(1.08) rotate(calc(var(--rot, 0deg) + 8deg));
+      }
+      100% {
+        opacity: 0.96;
+        transform: translate(var(--x, 0px), var(--y, 0px)) scale(1) rotate(var(--rot, 0deg));
+      }
+    }
+
+    .intro-caption {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 14px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid #f8bbd0;
+      box-shadow: 0 12px 30px rgba(216, 27, 96, 0.12);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: captionFade 1.2s ease 0.55s forwards;
+    }
+
+    .intro-caption span {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--pink-primary);
+    }
+
+    @keyframes captionFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Kanvas untuk kelopak lily jatuh */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Hiasan sudut bunga lily SVG */
+    .corner-lily {
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.9;
+      animation: gentleSway 6s ease-in-out infinite alternate;
+    }
+
+    .corner-top-left {
+      top: -25px;
+      left: -25px;
+      transform: rotate(15deg);
+    }
+
+    .corner-bottom-right {
+      bottom: -25px;
+      right: -25px;
+      transform: rotate(-165deg);
+    }
+
+    @keyframes gentleSway {
+      from { transform: scale(1) rotate(12deg); }
+      to { transform: scale(1.04) rotate(18deg); }
+    }
+
+    /* Kartu Utama */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 470px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 2px solid #ffffff;
+      border-radius: 30px;
+      padding: 34px 28px 30px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(28px) scale(0.95);
+      box-shadow:
+        0 20px 50px rgba(216, 27, 96, 0.14),
+        0 4px 12px rgba(216, 27, 96, 0.06);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hero-lily {
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 12px;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 8px 16px rgba(216, 27, 96, 0.18));
+    }
+
+    .hero-lily:hover {
+      transform: scale(1.08) rotate(4deg);
+    }
+
+    .hero-lily.blooming {
+      animation: bloomPulse 0.65s ease;
+    }
+
+    @keyframes bloomPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fce4ec;
+      color: var(--pink-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      border: 1px solid #f8bbd0;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--pink-primary);
+      line-height: 1.18;
+      margin-bottom: 18px;
+    }
+
+    .message-box {
+      position: relative;
+      min-height: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 22px 22px;
+      background: linear-gradient(180deg, #fffafd 0%, #fff4f8 100%);
+      border: 1px solid #f8bbd0;
+      border-radius: 22px;
+      margin-bottom: 20px;
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+
+    .quote-mark {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 42px;
+      line-height: 0.6;
+      color: #f48fb1;
+      margin-bottom: 10px;
       user-select: none;
     }
 
-    canvas {
-      display: block;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
+    #message-content {
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
-    /* --- Tombol Utama Gaya Pixel --- */
-    #main-button {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      padding: 16px 34px;
-      font-size: 1.2rem;
-      font-weight: bold;
-      letter-spacing: 1.5px;
-      font-family: "Courier New", Courier, monospace;
-      background: #ff1e78;
-      color: #ffe6f2;
-      border: 4px solid #ff99cc;
-      box-shadow: 6px 6px 0 #590628, 0 0 26px rgba(255, 45, 135, 0.65);
-      cursor: pointer;
-      z-index: 8;
-      display: none;
+    .poetic-lead {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 20.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+
+    .poetic-divider {
+      width: 44px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #ec407a, transparent);
+      margin: 0 auto 12px;
+    }
+
+    .poetic-body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--text-muted);
+    }
+
+    .regular-message {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-dark);
+    }
+
+    .fade-out {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.85);
-      transition: opacity 0.35s ease, transform 0.15s steps(2), background 0.15s steps(2);
+      transform: translateY(6px);
     }
 
-    #main-button.visible {
-      display: block;
-    }
-
-    #main-button.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-      animation: pixelBtnFloat 1.6s steps(4) infinite;
-    }
-
-    #main-button:hover {
-      background: #ff4da6;
-      box-shadow: 8px 8px 0 #590628, 0 0 34px rgba(255, 85, 165, 0.85);
-    }
-
-    #main-button:active {
-      box-shadow: 2px 2px 0 #590628;
-    }
-
-    @keyframes pixelBtnFloat {
-      0%, 100% { transform: translate(-50%, calc(-50% + 0px)); }
-      50% { transform: translate(-50%, calc(-50% - 6px)); }
-    }
-
-    /* --- Kertas Catatan (Note) Gaya Pixel --- */
-    #note-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.86);
-      z-index: 20;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      opacity: 0;
-      transition: opacity 0.35s steps(4);
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    #note-overlay.open {
+    .dots {
       display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
     }
 
-    #note-overlay.show {
-      opacity: 1;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f8bbd0;
+      transition: all 0.3s ease;
+      cursor: pointer;
     }
 
-    .note-paper {
-      background: #180610;
+    .dot.active {
+      width: 24px;
+      background: var(--pink-primary);
+    }
+
+    .btn-next {
       width: 100%;
-      max-width: 600px;
-      padding: 34px 34px 34px 48px;
-      border: 4px solid #ff66b3;
-      box-shadow: 8px 8px 0 #590628, 0 0 35px rgba(255, 77, 166, 0.32);
-      color: #ffd6eb;
-      line-height: 1.75;
-      font-size: 1.06rem;
-      font-family: "Courier New", Courier, monospace;
-      font-weight: bold;
-      position: relative;
-      transform: translateY(-20px);
-      transition: transform 0.4s steps(5);
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ec407a 0%, var(--pink-primary) 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(216, 27, 96, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    #note-overlay.show .note-paper {
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(216, 27, 96, 0.32);
+    }
+
+    .btn-next:active {
       transform: translateY(0);
     }
 
-    .note-paper::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 26px;
-      bottom: 0;
-      width: 4px;
-      background: rgba(255, 102, 179, 0.35);
+    .hint {
+      margin-top: 13px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .note-text {
-      margin-bottom: 14px;
-      opacity: 0;
-      transition: opacity 0.3s steps(3);
-      text-align: left;
-      color: #ffe6f2;
-    }
-
-    .note-text.active {
-      opacity: 1;
-    }
-
-    #signature {
-      font-style: italic;
-      text-align: right;
-      margin-top: 20px;
-      font-size: 1.05rem;
-      color: #ff85c2;
-      display: none;
-    }
-
-    .note-next-btn {
-      display: block;
-      margin: 24px auto 0 auto;
-      padding: 10px 24px;
-      background: #ff1e78;
-      color: #ffe6f2;
-      border: 3px solid #ff99cc;
-      box-shadow: 4px 4px 0 #590628;
-      cursor: pointer;
-      font-family: "Courier New", Courier, monospace;
-      font-weight: bold;
-      font-size: 0.98rem;
-    }
-
-    .note-next-btn:hover {
-      background: #ff4da6;
-    }
-
-    /* --- Bagian Buket Bunga Tulip Pixel --- */
-    #tulip-finale {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      background: radial-gradient(circle at 50% 42%, rgba(82, 10, 40, 0.68) 0%, rgba(0, 0, 0, 0.85) 78%);
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      opacity: 0;
-      transition: opacity 0.5s steps(4);
-      padding: 20px;
-      text-align: center;
-    }
-
-    #tulip-finale.open {
-      display: flex;
-    }
-
-    #tulip-finale.show {
-      opacity: 1;
-    }
-
-    .bouquet-stage {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      filter: drop-shadow(0 16px 32px rgba(255, 56, 136, 0.4));
-      animation: bouquetPixelSway 2.4s steps(4) infinite;
-    }
-
-    @keyframes bouquetPixelSway {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .for-you-badge {
-      margin-top: 8px;
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
-      font-weight: bold;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: #ff99cc;
-      text-shadow: 3px 3px 0 #590628, 0 0 20px rgba(255, 77, 166, 0.9);
-    }
-
-    .finale-actions {
-      margin-top: 18px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-      z-index: 35;
-    }
-
-    .love-after-btn {
-      padding: 11px 24px;
-      background: #ff1e78;
-      color: #ffe6f2;
-      border: 3px solid #ff99cc;
-      box-shadow: 4px 4px 0 #590628;
-      cursor: pointer;
-      font-family: "Courier New", Courier, monospace;
-      font-weight: bold;
-      font-size: 0.95rem;
-    }
-
-    .love-after-btn:hover {
-      background: #ff4da6;
-    }
-
-    .replay-btn {
-      padding: 11px 22px;
-      background: #180610;
-      color: #ffadd6;
-      border: 3px solid #ff66b3;
-      box-shadow: 4px 4px 0 #590628;
-      cursor: pointer;
-      font-family: "Courier New", Courier, monospace;
-      font-weight: bold;
-      font-size: 0.92rem;
-    }
-
-    .replay-btn:hover {
-      background: #380d23;
-    }
-
-    /* --- Bagian Setelah Buket: Kontrol Bawah --- */
-    #after-bouquet-controls {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 32;
-      display: none;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-      width: min(94vw, 520px);
-    }
-
-    #after-bouquet-controls.show {
-      display: flex;
+    @media (max-width: 480px) {
+      .corner-lily {
+        width: 145px;
+        height: 145px;
+      }
+      .card {
+        padding: 28px 20px 24px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      .poetic-lead {
+        font-size: 19px;
+      }
+      .poetic-body {
+        font-size: 13.5px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Full-Screen Pixel Canvas -->
-  <canvas id="canvas"></canvas>
+  <!-- Tombol Aktif/Nonaktif Suara -->
+  <button class="sound-toggle is-muted" id="sound-toggle" type="button" aria-label="Toggle sound">
+    <span id="sound-icon">🔇</span>
+    <span id="sound-label">Suara Off</span>
+  </button>
 
-  <button id="main-button">COBA PENCET INI</button>
-
-  <!-- Overlay Note -->
-  <div id="note-overlay">
-    <div class="note-paper">
-      <p id="note-p1" class="note-text">
-        Kuberdoa, semoga hadirmu adalah jawaban atas penantian panjangku—kabar bahagia sekaligus anugerah paling indah dari Sang Maha Pencipta.
-      </p>
-      <p id="note-p2" class="note-text">
-        Tatapannya sendu dan teduh, menyisakan senyum manis yang terlukis di paras indahnya, di atas bibir merah yang merekah. Para sejarawan pun luput dalam keindahanmu, hingga lupa menuliskan namamu di daftar tujuh keajaiban dunia—seolah kau memang tercipta untuk dikagumi diam-diam.
-      </p>
-      <div id="signature">- pemuja rahasia</div>
-
-      <button id="next-slide-btn" class="note-next-btn">Lanjut Baca...</button>
+  <!-- Animasi Bunga Lily Memenuhi Layar Saat Pertama Dibuka -->
+  <div class="intro-stage" id="intro-stage">
+    <div class="intro-cluster" id="intro-cluster">
+      <div class="intro-caption">
+        <span>Blooming for Syahira Elvinaa...</span>
+      </div>
     </div>
   </div>
 
-  <!-- Bagian Buket Bunga Tulip Pixel -->
-  <div id="tulip-finale">
-    <div class="bouquet-stage">
-      <svg width="310" height="350" viewBox="0 0 62 70" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="Buket bunga tulip pixel untukmu">
-        <polygon points="31,6 54,30 39,64 23,64 8,30" fill="#ffd1e6" />
-        <polygon points="31,9 50,30 31,52 12,30" fill="#fff2f8" />
+  <canvas id="petal-canvas"></canvas>
 
-        <g fill="#2e7d32">
-          <rect x="30" y="18" width="2" height="30" />
-          <rect x="24" y="22" width="2" height="10" />
-          <rect x="26" y="32" width="2" height="10" />
-          <rect x="28" y="42" width="2" height="6" />
-          <rect x="36" y="22" width="2" height="10" />
-          <rect x="34" y="32" width="2" height="10" />
-          <rect x="32" y="42" width="2" height="6" />
-          <rect x="18" y="29" width="2" height="8" />
-          <rect x="20" y="37" width="3" height="6" />
-          <rect x="42" y="29" width="2" height="8" />
-          <rect x="39" y="37" width="3" height="6" />
+  <!-- Hiasan Lily Sudut Kiri Atas -->
+  <svg class="corner-lily corner-top-left" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="lilyGradCorner" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#f48fb1"/>
+        <stop offset="55%" stop-color="#fce4ec"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </radialGradient>
+    </defs>
+    <g transform="translate(100,100)">
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(60)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(120)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(180)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(240)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="8" fill="#ffd54f"/>
+    </g>
+  </svg>
+
+  <!-- Hiasan Lily Sudut Kanan Bawah -->
+  <svg class="corner-lily corner-bottom-right" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(100,100)">
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(60)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(120)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(180)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(240)"/>
+      <path d="M0 0 C-18 -35 -14 -72 0 -90 C14 -72 18 -35 0 0Z" fill="url(#lilyGradCorner)" stroke="#f8bbd0" stroke-width="1.5" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="8" fill="#ffd54f"/>
+    </g>
+  </svg>
+
+  <!-- Kartu Pesan Utama -->
+  <main class="card" id="main-card">
+    <div class="hero-lily" id="hero-lily" title="Klik bunganya!">
+      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="petalMain" cx="50%" cy="85%" r="85%">
+            <stop offset="0%" stop-color="#ec407a"/>
+            <stop offset="42%" stop-color="#f8bbd0"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </radialGradient>
+          <radialGradient id="petalBack" cx="50%" cy="85%" r="85%">
+            <stop offset="0%" stop-color="#d81b60"/>
+            <stop offset="50%" stop-color="#f48fb1"/>
+            <stop offset="100%" stop-color="#fff0f5"/>
+          </radialGradient>
+        </defs>
+        <g transform="translate(100,100)">
+          <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="url(#petalBack)" stroke="#f48fb1" stroke-width="1.2" transform="rotate(30)"/>
+          <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="url(#petalBack)" stroke="#f48fb1" stroke-width="1.2" transform="rotate(150)"/>
+          <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="url(#petalBack)" stroke="#f48fb1" stroke-width="1.2" transform="rotate(270)"/>
+          <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="url(#petalMain)" stroke="#ffffff" stroke-width="1.5" transform="rotate(90)"/>
+          <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="url(#petalMain)" stroke="#ffffff" stroke-width="1.5" transform="rotate(210)"/>
+          <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="url(#petalMain)" stroke="#ffffff" stroke-width="1.5" transform="rotate(330)"/>
+          <line x1="0" y1="0" x2="-14" y2="-22" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="-15" cy="-24" rx="3.5" ry="2" transform="rotate(-30 -15 -24)" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="15" y2="-20" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="16" cy="-22" rx="3.5" ry="2" transform="rotate(35 16 -22)" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="0" y2="-27" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="0" cy="-29" rx="3.5" ry="2" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="-16" y2="14" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="-18" cy="15" rx="3.5" ry="2" transform="rotate(25 -18 15)" fill="#ffb300"/>
+          <line x1="0" y1="0" x2="16" y2="14" stroke="#c2185b" stroke-width="1.5"/>
+          <ellipse cx="18" cy="15" rx="3.5" ry="2" transform="rotate(-25 18 15)" fill="#ffb300"/>
+          <circle cx="0" cy="0" r="5" fill="#fff59d"/>
         </g>
-        <g fill="#43a047">
-          <rect x="12" y="38" width="8" height="3" />
-          <rect x="15" y="41" width="9" height="3" />
-          <rect x="42" y="38" width="8" height="3" />
-          <rect x="38" y="41" width="9" height="3" />
-          <rect x="26" y="16" width="2" height="12" />
-          <rect x="34" y="16" width="2" height="12" />
-        </g>
-
-        <g transform="translate(27, 10)">
-          <rect x="1" y="0" width="1" height="2" fill="#ff80b3" />
-          <rect x="4" y="0" width="1" height="2" fill="#ff80b3" />
-          <rect x="7" y="0" width="1" height="2" fill="#ff80b3" />
-          <rect x="0" y="2" width="9" height="5" fill="#e91e63" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff4d94" />
-          <rect x="1" y="7" width="7" height="2" fill="#ad1457" />
-          <rect x="3" y="9" width="3" height="1" fill="#880e4f" />
-        </g>
-
-        <g transform="translate(18, 14)">
-          <rect x="1" y="0" width="1" height="2" fill="#ffcce0" />
-          <rect x="4" y="0" width="1" height="2" fill="#ffcce0" />
-          <rect x="7" y="0" width="1" height="2" fill="#ffcce0" />
-          <rect x="0" y="2" width="9" height="5" fill="#ff4da6" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff85c2" />
-          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
-        </g>
-
-        <g transform="translate(35, 14)">
-          <rect x="1" y="0" width="1" height="2" fill="#ffcce0" />
-          <rect x="4" y="0" width="1" height="2" fill="#ffcce0" />
-          <rect x="7" y="0" width="1" height="2" fill="#ffcce0" />
-          <rect x="0" y="2" width="9" height="5" fill="#ff4da6" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff85c2" />
-          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
-        </g>
-
-        <g transform="translate(12, 22)">
-          <rect x="1" y="0" width="1" height="2" fill="#ff99c8" />
-          <rect x="4" y="0" width="1" height="2" fill="#ff99c8" />
-          <rect x="7" y="0" width="1" height="2" fill="#ff99c8" />
-          <rect x="0" y="2" width="9" height="5" fill="#d81b60" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff66a3" />
-          <rect x="1" y="7" width="7" height="2" fill="#880e4f" />
-        </g>
-
-        <g transform="translate(41, 22)">
-          <rect x="1" y="0" width="1" height="2" fill="#ff99c8" />
-          <rect x="4" y="0" width="1" height="2" fill="#ff99c8" />
-          <rect x="7" y="0" width="1" height="2" fill="#ff99c8" />
-          <rect x="0" y="2" width="9" height="5" fill="#d81b60" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff66a3" />
-          <rect x="1" y="7" width="7" height="2" fill="#880e4f" />
-        </g>
-
-        <g transform="translate(22, 25)">
-          <rect x="1" y="0" width="1" height="2" fill="#ffe0ee" />
-          <rect x="4" y="0" width="1" height="2" fill="#ffe0ee" />
-          <rect x="7" y="0" width="1" height="2" fill="#ffe0ee" />
-          <rect x="0" y="2" width="9" height="5" fill="#ff66b3" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff99cc" />
-          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
-        </g>
-
-        <g transform="translate(31, 25)">
-          <rect x="1" y="0" width="1" height="2" fill="#ffe0ee" />
-          <rect x="4" y="0" width="1" height="2" fill="#ffe0ee" />
-          <rect x="7" y="0" width="1" height="2" fill="#ffe0ee" />
-          <rect x="0" y="2" width="9" height="5" fill="#ff66b3" />
-          <rect x="3" y="1" width="3" height="6" fill="#ff99cc" />
-          <rect x="1" y="7" width="7" height="2" fill="#c2185b" />
-        </g>
-
-        <polygon points="9,33 34,48 39,65 23,65" fill="#ffadd2" />
-        <polygon points="53,33 28,48 23,65 39,65" fill="#ff80bf" />
-
-        <rect x="23" y="47" width="16" height="3" fill="#ad1457" />
-        <rect x="25" y="45" width="4" height="2" fill="#ff1e78" />
-        <rect x="33" y="45" width="4" height="2" fill="#ff1e78" />
-        <rect x="29" y="46" width="4" height="4" fill="#ff5ca8" />
-        <rect x="27" y="50" width="2" height="8" fill="#d81b60" />
-        <rect x="33" y="50" width="2" height="8" fill="#d81b60" />
       </svg>
     </div>
 
-    <div class="for-you-badge">Untukmu</div>
-    <div class="finale-actions">
-      <button id="show-love-btn" class="love-after-btn">LIHAT LOVE ♥</button>
-      <button id="replay-btn" class="replay-btn">PUTAR ULANG</button>
-    </div>
-  </div>
+    <span class="badge">Little Note For You</span>
+    <h1>Syahira Elvinaa</h1>
 
-  <!-- Tombol Setelah Buket -->
-  <div id="after-bouquet-controls">
-    <button id="back-bouquet-btn" class="replay-btn">KEMBALI KE BUKET</button>
-    <button id="replay-from-love-btn" class="replay-btn">PUTAR ULANG</button>
-  </div>
+    <div class="message-box">
+      <div class="quote-mark">“</div>
+      <div id="message-content">
+        <p class="poetic-lead">
+          Bahkan warna tidak pernah abadi dalam satu rupa; setetes pigmen lain cukup untuk mengubah keseluruhan biasnya.
+        </p>
+        <div class="poetic-divider"></div>
+        <p class="poetic-body">
+          Begitu pula waktu yang terus berjalan—mengikis yang tajam, mencampur yang tersisa, hingga yang dulu terasa terang kini hadir dengan warna yang berbeda.
+        </p>
+      </div>
+    </div>
+
+    <div class="dots" id="dots-container"></div>
+
+    <button class="btn-next" id="next-btn">Baca Pesan Selanjutnya</button>
+    <p class="hint">Sentuh bunga lily di atas atau layar untuk menabur kelopak</p>
+  </main>
 
   <script>
-    const canvas = document.getElementById("canvas");
+    // Sistem Suara Lembut (Web Audio API) tanpa file eksternal
+    const soundToggle = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundLabel = document.getElementById("sound-label");
+
+    let audioCtx = null;
+    let isSoundOn = false;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playChimeNote(freq, duration = 0.8, volume = 0.055) {
+      if (!isSoundOn) return;
+      ensureAudioContext();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function playBloomChord() {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((n, idx) => {
+        setTimeout(() => playChimeNote(n, 1.1, 0.045), idx * 90);
+      });
+    }
+
+    function playPetalPop() {
+      const pentatonic = [587.33, 659.25, 783.99, 880.0, 1046.5];
+      const randomNote = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+      playChimeNote(randomNote, 0.45, 0.035);
+    }
+
+    soundToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isSoundOn = !isSoundOn;
+
+      if (isSoundOn) {
+        ensureAudioContext();
+        soundToggle.classList.remove("is-muted");
+        soundIcon.textContent = "🔊";
+        soundLabel.textContent = "Suara On";
+        playBloomChord();
+      } else {
+        soundToggle.classList.add("is-muted");
+        soundIcon.textContent = "🔇";
+        soundLabel.textContent = "Suara Off";
+      }
+    });
+
+    // Bangun bunga lily memenuhi layar saat pembukaan
+    const introStage = document.getElementById("intro-stage");
+    const introCluster = document.getElementById("intro-cluster");
+    const mainCard = document.getElementById("main-card");
+
+    const lilyPositions = [
+      { x: 0, y: 0, size: 220, rot: 0, delay: 0.05 },
+      { x: -165, y: -135, size: 175, rot: -18, delay: 0.18 },
+      { x: 165, y: -130, size: 180, rot: 20, delay: 0.24 },
+      { x: -175, y: 135, size: 185, rot: 14, delay: 0.30 },
+      { x: 175, y: 140, size: 175, rot: -15, delay: 0.36 },
+      { x: 0, y: -210, size: 165, rot: 8, delay: 0.42 },
+      { x: 0, y: 215, size: 165, rot: -10, delay: 0.48 },
+      { x: -260, y: 0, size: 160, rot: -25, delay: 0.54 },
+      { x: 260, y: 5, size: 160, rot: 22, delay: 0.60 }
+    ];
+
+    function createLilyMarkup() {
+      return `
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(100,100)">
+            <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.2" transform="rotate(30)"/>
+            <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.2" transform="rotate(150)"/>
+            <path d="M0 0 C-22 -36 -16 -76 0 -94 C16 -76 22 -36 0 0Z" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.2" transform="rotate(270)"/>
+            <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1.4" transform="rotate(90)"/>
+            <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1.4" transform="rotate(210)"/>
+            <path d="M0 0 C-24 -38 -18 -78 0 -96 C18 -78 24 -38 0 0Z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1.4" transform="rotate(330)"/>
+            <circle cx="0" cy="0" r="6" fill="#ffd54f"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    lilyPositions.forEach((pos) => {
+      const el = document.createElement("div");
+      el.className = "intro-lily";
+      el.style.setProperty("--x", `${pos.x}px`);
+      el.style.setProperty("--y", `${pos.y}px`);
+      el.style.setProperty("--size", `${pos.size}px`);
+      el.style.setProperty("--rot", `${pos.rot}deg`);
+      el.style.setProperty("--delay", `${pos.delay}s`);
+      el.innerHTML = createLilyMarkup();
+      introCluster.appendChild(el);
+    });
+
+    setTimeout(() => {
+      introStage.classList.add("is-done");
+      mainCard.classList.add("is-visible");
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 20);
+    }, 2350);
+
+    const slides = [
+      {
+        lead: "Bahkan warna tidak pernah abadi dalam satu rupa; setetes pigmen lain cukup untuk mengubah keseluruhan biasnya.",
+        body: "Begitu pula waktu yang terus berjalan—mengikis yang tajam, mencampur yang tersisa, hingga yang dulu terasa terang kini hadir dengan warna yang berbeda."
+      },
+      {
+        text: "Namun di antara sekian banyak warna yang berubah seiring waktu, kehadiranmu tetap jadi satu rona lembut yang selalu ingin kujaga."
+      },
+      {
+        text: "Sama seperti bunga lily yang mekar tenang tanpa tergesa, semoga setiap langkahmu selalu menemukan ruang yang hangat dan nyaman."
+      },
+      {
+        text: "Tetap jadi Syahira Elvinaa yang manis dan bersinar dengan caramu sendiri. I really appreciate you."
+      }
+    ];
+
+    let currentIndex = 0;
+    const messageContent = document.getElementById("message-content");
+    const nextBtn = document.getElementById("next-btn");
+    const dotsContainer = document.getElementById("dots-container");
+    const heroLily = document.getElementById("hero-lily");
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.addEventListener("click", () => {
+        currentIndex = idx;
+        updateSlide();
+        triggerLilyBloom();
+        playBloomChord();
+      });
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll(".dot");
+
+    function updateSlide() {
+      messageContent.classList.add("fade-out");
+      setTimeout(() => {
+        const current = slides[currentIndex];
+        if (current.lead && current.body) {
+          messageContent.innerHTML = `
+            <p class="poetic-lead">${current.lead}</p>
+            <div class="poetic-divider"></div>
+            <p class="poetic-body">${current.body}</p>
+          `;
+        } else {
+          messageContent.innerHTML = `<p class="regular-message">${current.text}</p>`;
+        }
+        messageContent.classList.remove("fade-out");
+      }, 220);
+
+      dots.forEach((d, idx) => {
+        d.classList.toggle("active", idx === currentIndex);
+      });
+
+      nextBtn.textContent =
+        currentIndex === slides.length - 1
+          ? "Ulang Dari Awal"
+          : "Baca Pesan Selanjutnya";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % slides.length;
+      updateSlide();
+      triggerLilyBloom();
+      playBloomChord();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 12);
+    });
+
+    heroLily.addEventListener("click", () => {
+      triggerLilyBloom();
+      playBloomChord();
+      const rect = heroLily.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+    });
+
+    function triggerLilyBloom() {
+      heroLily.classList.remove("blooming");
+      void heroLily.offsetWidth;
+      heroLily.classList.add("blooming");
+    }
+
+    // Animasi Kelopak Lily di Canvas
+    const canvas = document.getElementById("petal-canvas");
     const ctx = canvas.getContext("2d");
+    let petals = [];
 
-    const pCanvas = document.createElement("canvas");
-    const pCtx = pCanvas.getContext("2d");
-
-    const PIXEL_SIZE = 4;
-    let pw = 300;
-    let ph = 170;
-
-    function resize() {
+    function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      pw = Math.max(220, Math.floor(window.innerWidth / PIXEL_SIZE));
-      ph = Math.max(150, Math.floor(window.innerHeight / PIXEL_SIZE));
-      pCanvas.width = pw;
-      pCanvas.height = ph;
-      ctx.imageSmoothingEnabled = false;
-      pCtx.imageSmoothingEnabled = false;
     }
-    resize();
-    window.addEventListener("resize", () => {
-      resize();
-      initVerticalTextRain();
-    });
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
 
-    const mainBtn = document.getElementById("main-button");
-    const noteOverlay = document.getElementById("note-overlay");
-    const noteP1 = document.getElementById("note-p1");
-    const noteP2 = document.getElementById("note-p2");
-    const signature = document.getElementById("signature");
-    const nextBtn = document.getElementById("next-slide-btn");
-    const tulipFinale = document.getElementById("tulip-finale");
-    const showLoveBtn = document.getElementById("show-love-btn");
-    const afterBouquetControls = document.getElementById("after-bouquet-controls");
-    const backBouquetBtn = document.getElementById("back-bouquet-btn");
-    const replayBtn = document.getElementById("replay-btn");
-    const replayFromLoveBtn = document.getElementById("replay-from-love-btn");
-
-    const pinkPalette = ["#ff1e78", "#ff4da6", "#ff85c2", "#ffb8dc", "#ffd6eb"];
-    const rainWords = ["LOVE", "I LOVE", "♥", "MY LOVE"];
-
-    let mode = "intro";
-    let textRainDrops = [];
-    let pixelChunks = [];
-    let fireworks = [];
-    let sparks = [];
-    let timers = [];
-    let fireworkInterval = null;
-    let rafId = null;
-    let slide = 1;
-
-    function setMainButtonVisible(show) {
-      if (show && mode === "fireworks" && !noteOverlay.classList.contains("open") && !tulipFinale.classList.contains("open")) {
-        mainBtn.classList.add("visible");
-        requestAnimationFrame(() => mainBtn.classList.add("show"));
-      } else {
-        mainBtn.classList.remove("show");
-        mainBtn.classList.remove("visible");
+    class Petal {
+      constructor(x, y, burst = false) {
+        this.x = x ?? Math.random() * canvas.width;
+        this.y = y ?? -20 - Math.random() * canvas.height;
+        this.size = 7 + Math.random() * 7;
+        this.speedY = burst ? (Math.random() - 0.5) * 5 : 0.8 + Math.random() * 1.3;
+        this.speedX = burst ? (Math.random() - 0.5) * 5 : (Math.random() - 0.5) * 0.9;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.04;
+        this.burst = burst;
+        this.life = 1;
+        this.color = Math.random() > 0.45 ? "#ffffff" : "#f8bbd0";
       }
-    }
 
-    // --- 1. Hujan Teks Love Vertikal Pink (Lebih Jelas Terbaca & Tidak Menumpuk) ---
-    class VerticalTextDrop {
-      constructor(x, randomY = true) {
-        this.x = x;
-        this.reset(randomY);
-      }
-      reset(randomY = false) {
-        this.word = rainWords[Math.floor(Math.random() * rainWords.length)];
-        this.charStep = 12;
-        const totalHeight = this.word.length * this.charStep;
-        this.y = randomY
-          ? Math.random() * (ph + totalHeight) - totalHeight
-          : -totalHeight - Math.random() * 45;
-        this.speed = 0.34 + Math.random() * 0.42;
-        this.alpha = 0.3 + Math.random() * 0.24;
-      }
       update() {
-        this.y += this.speed;
-        const totalHeight = this.word.length * this.charStep;
-        if (this.y - totalHeight > ph + 12) {
-          this.reset(false);
+        this.x += this.speedX + Math.sin(this.angle) * 0.35;
+        this.y += this.speedY;
+        this.angle += this.spin;
+
+        if (this.burst) {
+          this.speedY += 0.06;
+          this.life -= 0.015;
+        } else if (this.y > canvas.height + 20) {
+          this.y = -20;
+          this.x = Math.random() * canvas.width;
         }
       }
-      draw(dimFactor = 1) {
-        pCtx.save();
-        pCtx.font = 'bold 9px "Courier New", monospace';
-        pCtx.textAlign = "center";
-        pCtx.textBaseline = "middle";
 
-        for (let i = 0; i < this.word.length; i++) {
-          const ch = this.word[i];
-          if (ch === " ") continue;
-          const cy = Math.floor(this.y + i * this.charStep);
-          if (cy < -10 || cy > ph + 10) continue;
-
-          const isHead = i === this.word.length - 1;
-          pCtx.globalAlpha = (isHead ? Math.min(0.75, this.alpha + 0.2) : this.alpha) * dimFactor;
-          pCtx.fillStyle = "#290211";
-          pCtx.fillText(ch, this.x + 1, cy + 1);
-          pCtx.fillStyle = isHead ? "#ffd6eb" : "#ff66b3";
-          pCtx.fillText(ch, this.x, cy);
-        }
-        pCtx.restore();
-      }
-    }
-
-    function initVerticalTextRain() {
-      textRainDrops = [];
-      const colSpacing = 22;
-      for (let x = 12; x < pw - 10; x += colSpacing) {
-        textRainDrops.push(new VerticalTextDrop(x, true));
-      }
-    }
-    initVerticalTextRain();
-
-    class PixelDebris {
-      constructor(x, y, color) {
-        this.x = x;
-        this.y = y;
-        this.color = color;
-        const angle = Math.random() * Math.PI * 2;
-        const spd = 0.6 + Math.random() * 2.1;
-        this.vx = Math.cos(angle) * spd;
-        this.vy = Math.sin(angle) * spd - 0.4;
-        this.alpha = 1;
-        this.decay = 0.024 + Math.random() * 0.022;
-      }
-      update() {
-        this.vx *= 0.94;
-        this.vy = this.vy * 0.94 + 0.035;
-        this.x += this.vx;
-        this.y += this.vy;
-        this.alpha -= this.decay;
-      }
       draw() {
-        if (this.alpha <= 0) return;
-        pCtx.save();
-        pCtx.globalAlpha = Math.max(0, this.alpha);
-        pCtx.fillStyle = this.color;
-        pCtx.fillRect(Math.round(this.x), Math.round(this.y), 1, 1);
-        pCtx.restore();
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = Math.max(0, this.life * 0.88);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -this.size);
+        ctx.quadraticCurveTo(this.size * 0.75, 0, 0, this.size);
+        ctx.quadraticCurveTo(-this.size * 0.75, 0, 0, -this.size);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
-    function burstWordPixels(label) {
-      if (!label) return;
-      const cx = pw / 2;
-      const cy = ph / 2 - 2;
-      const spanW = pw * 0.42;
-      const spanH = ph * 0.22;
-      for (let i = 0; i < 120; i++) {
-        const bx = cx + (Math.random() - 0.5) * spanW;
-        const by = cy + (Math.random() - 0.5) * spanH;
-        const col = pinkPalette[Math.floor(Math.random() * pinkPalette.length)];
-        pixelChunks.push(new PixelDebris(bx, by, col));
-      }
+    for (let i = 0; i < 28; i++) {
+      petals.push(new Petal());
     }
 
-    function drawCrispIntroWord(label, dissolveRatio) {
-      if (!label) return;
-      const isNumber = ["3", "2", "1"].includes(label);
-      const minSide = Math.min(canvas.width, canvas.height);
-      const fontSize = isNumber
-        ? Math.max(64, Math.floor(minSide * 0.26))
-        : Math.max(46, Math.min(128, Math.floor(canvas.width * 0.14)));
-
-      const cx = Math.floor(canvas.width / 2);
-      const cy = Math.floor(canvas.height / 2) - 8;
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - dissolveRatio * 0.85);
-      ctx.font = `900 ${fontSize}px "Courier New", Courier, monospace`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, fontSize * 0.85, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.lineWidth = Math.max(6, Math.floor(fontSize * 0.14));
-      ctx.strokeStyle = "#090105";
-      ctx.strokeText(label, cx, cy);
-
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = "#ff1e78";
-      ctx.fillStyle = "#ff77be";
-      ctx.fillText(label, cx, cy);
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffd6eb";
-      ctx.fillText(label, cx, cy - Math.max(2, Math.floor(fontSize * 0.03)));
-
-      ctx.restore();
-    }
-
-    function heartPoint(t) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = -(
-        13 * Math.cos(t) -
-        5 * Math.cos(2 * t) -
-        2 * Math.cos(3 * t) -
-        Math.cos(4 * t)
-      );
-      return { x, y };
-    }
-
-    class PixelRocket {
-      constructor(tx, ty) {
-        this.x = tx + (Math.random() - 0.5) * 34;
-        this.y = ph + 2;
-        this.tx = tx;
-        this.ty = ty;
-        const angle = Math.atan2(ty - this.y, tx - this.x);
-        const speed = 2.5 + Math.random() * 0.8;
-        this.vx = Math.cos(angle) * speed;
-        this.vy = Math.sin(angle) * speed;
-        this.exploded = false;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.vy += 0.018;
-        if (Math.hypot(this.tx - this.x, this.ty - this.y) < 4 || this.vy >= -0.3) {
-          this.exploded = true;
-          createPixelHeartFirework(this.x, this.y);
-        }
-      }
-      draw() {
-        pCtx.fillStyle = "#ffb8dc";
-        pCtx.fillRect(Math.round(this.x), Math.round(this.y), 1, 3);
+    function spawnBurst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        petals.push(new Petal(x, y, true));
       }
     }
-
-    class PixelSpark {
-      constructor(x, y, vx, vy, color, decay = 0.012) {
-        this.x = x;
-        this.y = y;
-        this.vx = vx;
-        this.vy = vy;
-        this.color = color;
-        this.alpha = 1;
-        this.decay = decay;
-        this.friction = 0.965;
-        this.gravity = 0.008;
-      }
-      update() {
-        this.vx *= this.friction;
-        this.vy *= this.friction;
-        this.vy += this.gravity;
-        this.x += this.vx;
-        this.y += this.vy;
-        this.alpha -= this.decay;
-      }
-      draw() {
-        if (this.alpha <= 0) return;
-        pCtx.save();
-        pCtx.globalAlpha = Math.max(0, this.alpha);
-        pCtx.fillStyle = this.color;
-        pCtx.fillRect(Math.round(this.x), Math.round(this.y), 1, 1);
-        pCtx.restore();
-      }
-    }
-
-    function createPixelHeartFirework(cx, cy) {
-      const scale = Math.min(pw, ph) / 118;
-      const outlineCount = 130;
-      for (let i = 0; i < outlineCount; i++) {
-        const t = (Math.PI * 2 * i) / outlineCount;
-        const pt = heartPoint(t);
-        const spread = 0.94 + Math.random() * 0.16;
-        const vx = pt.x * scale * 0.17 * spread;
-        const vy = pt.y * scale * 0.17 * spread;
-        const col = pinkPalette[Math.floor(Math.random() * pinkPalette.length)];
-        sparks.push(new PixelSpark(cx, cy, vx, vy, col, 0.01 + Math.random() * 0.006));
-      }
-
-      const extraCount = 75;
-      for (let i = 0; i < extraCount; i++) {
-        const t = Math.random() * Math.PI * 2;
-        const pt = heartPoint(t);
-        const factor = 0.25 + Math.random() * 1.05;
-        const vx = pt.x * scale * 0.17 * factor;
-        const vy = pt.y * scale * 0.17 * factor;
-        const col = pinkPalette[Math.floor(Math.random() * pinkPalette.length)];
-        sparks.push(new PixelSpark(cx, cy, vx, vy, col, 0.013 + Math.random() * 0.008));
-      }
-    }
-
-    function launchBusyWave() {
-      const waves = [
-        [pw * 0.25, ph * 0.28],
-        [pw * 0.5, ph * 0.24],
-        [pw * 0.75, ph * 0.28],
-        [pw * 0.36, ph * 0.38],
-        [pw * 0.64, ph * 0.38]
-      ];
-      waves.forEach(([tx, ty], idx) => {
-        timers.push(setTimeout(() => fireworks.push(new PixelRocket(tx, ty)), idx * 230));
-      });
-    }
-
-    function drawHollowPixelLoveFrame(now) {
-      const pulse = 1 + 0.02 * Math.sin(now * 0.0045);
-      const cx = Math.floor(pw / 2);
-      const cy = Math.floor(ph * 0.43);
-
-      const outerScale = Math.min(pw * 0.028, ph * 0.032) * pulse;
-      const innerScale = outerScale * 0.78;
-
-      pCtx.save();
-      pCtx.beginPath();
-      for (let i = 0; i <= 180; i++) {
-        const t = (Math.PI * 2 * i) / 180;
-        const pt = heartPoint(t);
-        const hx = cx + pt.x * innerScale;
-        const hy = cy + pt.y * innerScale;
-        if (i === 0) pCtx.moveTo(hx, hy);
-        else pCtx.lineTo(hx, hy);
-      }
-      pCtx.closePath();
-      pCtx.fillStyle = "rgba(0, 0, 0, 0.94)";
-      pCtx.fill();
-      pCtx.restore();
-
-      const steps = 260;
-      for (let i = 0; i < steps; i++) {
-        const t = (Math.PI * 2 * i) / steps;
-        const pt = heartPoint(t);
-
-        for (let r = innerScale; r <= outerScale; r += 0.28) {
-          const px = Math.round(cx + pt.x * r);
-          const py = Math.round(cy + pt.y * r);
-          const ratio = (r - innerScale) / Math.max(0.1, outerScale - innerScale);
-          if (ratio < 0.24) {
-            pCtx.fillStyle = "#ffadd6";
-          } else if (ratio < 0.72) {
-            pCtx.fillStyle = "#ff1e78";
-          } else {
-            pCtx.fillStyle = "#ff77be";
-          }
-          pCtx.fillRect(px, py, 1, 1);
-        }
-      }
-
-      return { cx, cy, outerScale };
-    }
-
-    function drawCrispLoveRecipientText(frameMetrics) {
-      const centerX = (frameMetrics.cx / pw) * canvas.width;
-      const centerY = (frameMetrics.cy / ph) * canvas.height;
-      const heartRadiusPx = frameMetrics.outerScale * 13 * PIXEL_SIZE;
-
-      const lines = ["I Love", "Keysa Tsabitha", "Ananda Aji"];
-      const mainFontSize = Math.max(16, Math.min(34, Math.floor(heartRadiusPx * 0.2)));
-      const subFontSize = Math.max(15, Math.floor(mainFontSize * 0.95));
-      const lineGap = Math.round(mainFontSize * 1.38);
-      const startY = centerY - lineGap * 0.72;
-
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-
-      lines.forEach((line, idx) => {
-        const fSize = idx === 0 ? subFontSize : mainFontSize;
-        const ly = Math.round(startY + idx * lineGap);
-        ctx.font = `900 ${fSize}px "Courier New", Courier, monospace`;
-
-        ctx.lineWidth = Math.max(5, Math.floor(fSize * 0.24));
-        ctx.strokeStyle = "#090105";
-        ctx.strokeText(line, centerX, ly);
-
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = "#ff2a85";
-        ctx.fillStyle = idx === 0 ? "#ff99cc" : "#ffe6f2";
-        ctx.fillText(line, centerX, ly);
-        ctx.shadowBlur = 0;
-      });
-
-      ctx.restore();
-    }
-
-    let activeWord = "";
-    let wordStartTime = 0;
-    let wordDuration = 1000;
-
-    function render(now = performance.now()) {
-      pCtx.fillStyle = "rgba(0, 0, 0, 0.45)";
-      pCtx.fillRect(0, 0, pw, ph);
-
-      const rainDim = mode === "intro" && activeWord ? 0.42 : 1;
-      for (const drop of textRainDrops) {
-        drop.update();
-        drop.draw(rainDim);
-      }
-
-      for (let i = pixelChunks.length - 1; i >= 0; i--) {
-        pixelChunks[i].update();
-        pixelChunks[i].draw();
-        if (pixelChunks[i].alpha <= 0) pixelChunks.splice(i, 1);
-      }
-
-      for (let i = fireworks.length - 1; i >= 0; i--) {
-        fireworks[i].update();
-        fireworks[i].draw();
-        if (fireworks[i].exploded) fireworks.splice(i, 1);
-      }
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        sparks[i].update();
-        sparks[i].draw();
-        if (sparks[i].alpha <= 0) sparks.splice(i, 1);
-      }
-
-      let loveMetrics = null;
-      if (mode === "hollowLove") {
-        loveMetrics = drawHollowPixelLoveFrame(now);
-      }
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pCanvas, 0, 0, canvas.width, canvas.height);
-
-      if (mode === "intro" && activeWord) {
-        const elapsed = now - wordStartTime;
-        const dissolveRatio = elapsed > wordDuration - 240
-          ? Math.min(1, (elapsed - (wordDuration - 240)) / 240)
-          : 0;
-        drawCrispIntroWord(activeWord, dissolveRatio);
-      }
-
-      if (mode === "hollowLove" && loveMetrics) {
-        drawCrispLoveRecipientText(loveMetrics);
-      }
-
-      rafId = requestAnimationFrame(render);
-    }
-
-    function clearSequence() {
-      timers.forEach((id) => clearTimeout(id));
-      timers = [];
-      if (fireworkInterval) {
-        clearInterval(fireworkInterval);
-        fireworkInterval = null;
-      }
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-
-    function playWordBeat(word, durationMs) {
-      activeWord = word;
-      wordStartTime = performance.now();
-      wordDuration = durationMs;
-
-      timers.push(
-        setTimeout(() => {
-          burstWordPixels(word);
-          if (activeWord === word) activeWord = "";
-        }, Math.max(200, durationMs - 140))
-      );
-    }
-
-    function startExperience() {
-      clearSequence();
-      fireworks.length = 0;
-      sparks.length = 0;
-      pixelChunks.length = 0;
-      activeWord = "";
-      pCtx.clearRect(0, 0, pw, ph);
-
-      afterBouquetControls.classList.remove("show");
-      tulipFinale.classList.remove("show");
-      tulipFinale.classList.remove("open");
-      noteOverlay.classList.remove("show");
-      noteOverlay.classList.remove("open");
-      setMainButtonVisible(false);
-
-      mode = "intro";
-      render();
-
-      const steps = [
-        { text: "3", delay: 300, dur: 1100 },
-        { text: "2", delay: 1400, dur: 1100 },
-        { text: "1", delay: 2500, dur: 1100 },
-        { text: "You", delay: 3650, dur: 1150 },
-        { text: "Are", delay: 4800, dur: 1150 },
-        { text: "My", delay: 5950, dur: 1150 },
-        { text: "Love", delay: 7100, dur: 1400 }
-      ];
-
-      for (const st of steps) {
-        timers.push(setTimeout(() => playWordBeat(st.text, st.dur), st.delay));
-      }
-
-      timers.push(
-        setTimeout(() => {
-          mode = "fireworks";
-          activeWord = "";
-          launchBusyWave();
-
-          fireworkInterval = setInterval(() => {
-            if (mode !== "fireworks" && mode !== "hollowLove") return;
-            const tx = pw * (0.14 + Math.random() * 0.72);
-            const ty = ph * (0.14 + Math.random() * 0.28);
-            fireworks.push(new PixelRocket(tx, ty));
-          }, 900);
-        }, 8550)
-      );
-
-      timers.push(
-        setTimeout(() => {
-          setMainButtonVisible(true);
-        }, 9850)
-      );
-    }
-
-    startExperience();
 
     window.addEventListener("pointerdown", (e) => {
-      if ((mode === "fireworks" || mode === "hollowLove") && e.target.tagName !== "BUTTON") {
-        const px = (e.clientX / window.innerWidth) * pw;
-        const py = (e.clientY / window.innerHeight) * ph;
-        fireworks.push(new PixelRocket(px, py));
+      if (e.target.tagName !== "BUTTON" && !e.target.classList.contains("dot")) {
+        spawnBurst(e.clientX, e.clientY, 8);
+        playPetalPop();
       }
     });
 
-    mainBtn.addEventListener("click", () => {
-      setMainButtonVisible(false);
-      slide = 1;
-      noteOverlay.classList.add("open");
-      requestAnimationFrame(() => noteOverlay.classList.add("show"));
-      noteP1.style.display = "block";
-      setTimeout(() => noteP1.classList.add("active"), 40);
-      noteP2.style.display = "none";
-      noteP2.classList.remove("active");
-      signature.style.display = "none";
-      nextBtn.textContent = "Lanjut Baca...";
-    });
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      petals = petals.filter((p) => !p.burst || p.life > 0);
+      petals.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
 
-    nextBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-
-      if (slide === 1) {
-        noteP1.style.display = "none";
-        noteP1.classList.remove("active");
-        noteP2.style.display = "block";
-        setTimeout(() => noteP2.classList.add("active"), 60);
-        signature.style.display = "block";
-        nextBtn.textContent = "Tutup";
-        slide = 2;
-      } else {
-        noteOverlay.classList.remove("show");
-        setTimeout(() => {
-          noteOverlay.classList.remove("open");
-          tulipFinale.classList.add("open");
-          requestAnimationFrame(() => tulipFinale.classList.add("show"));
-          launchBusyWave();
-        }, 320);
-      }
-    });
-
-    noteOverlay.addEventListener("click", (e) => {
-      if (e.target === noteOverlay) {
-        nextBtn.click();
-      }
-    });
-
-    showLoveBtn.addEventListener("click", () => {
-      tulipFinale.classList.remove("show");
-      tulipFinale.classList.remove("open");
-      setMainButtonVisible(false);
-      mode = "hollowLove";
-      afterBouquetControls.classList.add("show");
-      createPixelHeartFirework(pw * 0.22, ph * 0.25);
-      createPixelHeartFirework(pw * 0.78, ph * 0.25);
-    });
-
-    backBouquetBtn.addEventListener("click", () => {
-      afterBouquetControls.classList.remove("show");
-      mode = "fireworks";
-      tulipFinale.classList.add("open");
-      requestAnimationFrame(() => tulipFinale.classList.add("show"));
-    });
-
-    replayBtn.addEventListener("click", () => {
-      startExperience();
-    });
-
-    replayFromLoveBtn.addEventListener("click", () => {
-      startExperience();
-    });
+    animate();
   </script>
 </body>
 </html>
